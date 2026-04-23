@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0B1A3A">
+<title>萬世巨星 — 尋找人生的終極解答</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0B1A3A; --night-deep:#060F25; --night-mid:#162a52;
+  --gold:#F5C451; --gold-light:#FFE08A; --gold-deep:#D9A22F;
+  --violet:#6B4BFF; --violet-soft:#a394ff;
+  --cream:#F2EEDD; --ink:#1A2332; --muted:#7c8aa3;
+  --danger:#D24B4B; --success:#6BCF97;
+  --r:16px; --r-lg:22px;
+  --shadow:0 12px 30px rgba(0,0,0,.35);
+  --glow-gold:0 0 32px rgba(245,196,81,.55);
+  --glow-violet:0 0 28px rgba(107,75,255,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:'Noto Sans TC',system-ui,sans-serif;
+  background:var(--night-deep);color:var(--ink);
+  line-height:1.7;font-size:19px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#app{
+  position:relative;width:100%;height:100dvh;max-width:820px;margin:0 auto;
+  overflow:hidden;background:var(--night);
+}
+#app.brightened{background:var(--night-mid)}
+.stage{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transition:opacity .5s ease;
+  padding:22px 18px;
+}
+.stage.active{opacity:1;pointer-events:auto}
+
+/* ===== Star particles backdrop (Hub & Ending) ===== */
+.starfield{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 70% 30%, rgba(107,75,255,.18), transparent 55%),
+    radial-gradient(ellipse at 25% 75%, rgba(22,42,82,.6), transparent 60%);
+}
+.starfield::before, .starfield::after{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff8, transparent 60%),
+    radial-gradient(1px 1px at 28% 42%, #fff5, transparent 60%),
+    radial-gradient(1.5px 1.5px at 55% 22%, #fff9, transparent 60%),
+    radial-gradient(1px 1px at 78% 35%, #fff4, transparent 60%),
+    radial-gradient(1px 1px at 88% 60%, #fff7, transparent 60%),
+    radial-gradient(1.2px 1.2px at 42% 78%, #fff5, transparent 60%),
+    radial-gradient(1px 1px at 18% 88%, #fff8, transparent 60%),
+    radial-gradient(1px 1px at 65% 92%, #fff5, transparent 60%),
+    radial-gradient(1.4px 1.4px at 48% 50%, #fff9, transparent 60%),
+    radial-gradient(1px 1px at 95% 15%, #fff7, transparent 60%);
+  animation:twinkle 4s ease-in-out infinite alternate;
+}
+.starfield::after{
+  background-image:
+    radial-gradient(1px 1px at 8% 60%, #fff7, transparent 60%),
+    radial-gradient(1px 1px at 35% 12%, #fff4, transparent 60%),
+    radial-gradient(1px 1px at 72% 78%, #fff7, transparent 60%),
+    radial-gradient(1px 1px at 90% 38%, #fff5, transparent 60%),
+    radial-gradient(1px 1px at 22% 32%, #fff6, transparent 60%);
+  animation-delay:2s;
+}
+@keyframes twinkle{from{opacity:.5}to{opacity:1}}
+
+/* ===== HUB (Star Map) ===== */
+.hub{
+  background:linear-gradient(180deg,#070f23 0%, #0b1a3a 60%, #162a52 100%);
+  color:var(--cream);align-items:center;justify-content:space-between;
+}
+#app.brightened .hub{
+  background:linear-gradient(180deg,#0e1f47 0%, #1c3470 60%, #284a91 100%);
+}
+.hub-title{text-align:center;margin-top:6px;z-index:2;position:relative}
+.hub-title h1{
+  font-size:30px;font-weight:900;color:var(--gold);
+  letter-spacing:2px;margin-bottom:4px;text-shadow:0 0 24px rgba(245,196,81,.4);
+}
+.hub-title p{font-size:16px;color:#cfd8e8;letter-spacing:1px}
+
+.starmap-wrap{
+  width:100%;flex:1;display:flex;justify-content:center;align-items:center;
+  position:relative;z-index:1;
+}
+.starmap{
+  width:min(92vw,420px);aspect-ratio:.78;position:relative;
+}
+.starmap svg{width:100%;height:100%;display:block;overflow:visible}
+.path-line{
+  fill:none;stroke:rgba(245,196,81,.18);stroke-width:.6;
+  stroke-dasharray:1.5 1.5;
+}
+.path-line.lit{stroke:rgba(245,196,81,.85);stroke-dasharray:none;stroke-width:.9;
+  filter:drop-shadow(0 0 1.5px rgba(245,196,81,.9));}
+.star-node{cursor:pointer;transition:transform .25s}
+.star-node.locked{cursor:not-allowed;opacity:.45}
+.star-node .core{
+  fill:#26345a;stroke:rgba(255,255,255,.18);stroke-width:.3;
+  transition:all .4s;
+}
+.star-node.available .core{
+  fill:#fff5d1;stroke:var(--gold);stroke-width:.4;
+  filter:drop-shadow(0 0 3px var(--gold));
+  animation:starPulse 1.6s ease-in-out infinite;
+}
+.star-node.cleared .core{
+  fill:url(#goldStar);stroke:var(--gold);stroke-width:.4;
+  filter:drop-shadow(0 0 2.5px rgba(245,196,81,.9));
+}
+.star-node.big .core{transform-origin:center;transform-box:fill-box}
+.star-node.big.cleared .core{
+  filter:drop-shadow(0 0 4px rgba(245,196,81,1));
+}
+.star-node.final.cleared .core{
+  filter:drop-shadow(0 0 6px var(--gold-light)) drop-shadow(0 0 10px var(--gold));
+  animation:finalGlow 2.4s ease-in-out infinite;
+}
+.star-node .label{
+  font-family:'Noto Sans TC',sans-serif;font-size:3.2px;font-weight:700;
+  fill:rgba(255,255,255,.28);text-anchor:middle;pointer-events:none;
+}
+.star-node.available .label{fill:var(--night-deep);font-weight:900}
+.star-node.cleared .label{fill:var(--night-deep);font-weight:900}
+@keyframes starPulse{
+  0%,100%{filter:drop-shadow(0 0 2px var(--gold))}
+  50%{filter:drop-shadow(0 0 5px var(--gold)) drop-shadow(0 0 8px rgba(245,196,81,.6))}
+}
+@keyframes finalGlow{
+  0%,100%{filter:drop-shadow(0 0 4px var(--gold-light))}
+  50%{filter:drop-shadow(0 0 10px var(--gold-light)) drop-shadow(0 0 18px var(--gold))}
+}
+
+.progress-bar{width:100%;max-width:420px;margin:0 auto;z-index:2;position:relative}
+.progress-track{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--violet),var(--gold-light),var(--gold-deep));
+  width:0;transition:width .6s ease;border-radius:3px;
+  box-shadow:0 0 12px rgba(245,196,81,.5);
+}
+.progress-text{
+  text-align:center;margin-top:10px;font-size:16px;color:#cfd8e8;letter-spacing:.6px;
+}
+.progress-text .num{color:var(--gold);font-weight:900;font-size:18px}
+
+.hub-footer{
+  display:flex;gap:12px;justify-content:center;align-items:center;
+  padding-bottom:8px;flex-wrap:wrap;z-index:2;position:relative;
+}
+.icon-btn{
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  color:#e8eef7;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:20px;transition:all .2s;font-family:inherit;
+}
+.icon-btn:hover{background:rgba(255,255,255,.15)}
+
+/* ===== LEVEL ===== */
+.level{
+  background:linear-gradient(180deg,#fffbf0 0%,var(--cream) 100%);
+  color:var(--ink);padding:0;overflow-y:auto;
+}
+.level-inner{
+  min-height:100%;display:flex;flex-direction:column;
+  padding:22px 20px 30px;gap:18px;
+}
+.level-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.06);
+}
+.back-btn{
+  background:none;border:none;color:var(--muted);font-size:17px;
+  cursor:pointer;padding:8px 12px 8px 0;display:flex;align-items:center;gap:6px;
+  font-family:inherit;
+}
+.back-btn:hover{color:var(--night)}
+.level-tag{
+  background:var(--night);color:var(--gold);
+  padding:5px 14px;border-radius:20px;font-size:15px;font-weight:700;letter-spacing:1.5px;
+}
+
+.level-body h2{
+  font-size:28px;font-weight:900;color:var(--night);margin-bottom:6px;line-height:1.3;
+  letter-spacing:.5px;
+}
+.level-body h3{font-size:20px;font-weight:700;color:var(--night);margin:14px 0 8px}
+.level-body p{font-size:18px;color:#37445a;margin-bottom:10px;line-height:1.65}
+.level-body .lead{font-size:19px;color:#253247;line-height:1.7}
+.level-body .quote{
+  background:var(--night-deep);color:#e8eef7;padding:18px 22px;border-radius:var(--r);
+  font-size:18px;line-height:1.8;margin:14px 0;border-left:3px solid var(--gold);
+  font-family:'Noto Serif TC',serif;
+}
+.level-body .scripture{
+  font-family:'Noto Serif TC',serif;color:var(--night);font-size:17px;padding:14px 18px;
+  background:rgba(245,196,81,.12);border-radius:12px;margin-bottom:12px;line-height:1.75;
+}
+.level-body .scripture .ref{display:block;text-align:right;font-size:15px;color:var(--muted);margin-top:6px;font-family:'Noto Sans TC',sans-serif;font-style:normal}
+.level-body .truth{
+  background:#fff8e3;border:2px solid var(--gold);border-radius:var(--r);
+  padding:14px 18px;margin-top:14px;
+}
+.level-body .truth strong{color:var(--night);display:block;margin-bottom:4px;font-size:18px}
+.level-body .danger-box{
+  background:#ffe8e3;border-left:4px solid var(--danger);padding:14px 18px;border-radius:10px;
+  color:#7a2f28;font-size:17px;margin:8px 0;
+}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:50px;padding:12px 24px;border-radius:999px;
+  background:var(--night);color:var(--cream);border:none;cursor:pointer;
+  font-family:inherit;font-size:19px;font-weight:700;letter-spacing:.6px;
+  transition:all .2s;box-shadow:var(--shadow);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(0,0,0,.25)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-gold{background:var(--gold);color:var(--night-deep)}
+.btn-violet{background:var(--violet);color:#fff}
+.btn-outline{background:transparent;color:var(--night);border:2px solid var(--night);box-shadow:none}
+.btn-block{width:100%}
+
+.actions{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:10px}
+
+/* ===== L1 - star tap ===== */
+.cosmic{
+  position:relative;height:280px;border-radius:var(--r);overflow:hidden;
+  background:radial-gradient(ellipse at 50% 60%, #1c2c52 0%, #060f25 70%);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.cosmic::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%,#fff5,transparent),
+    radial-gradient(1px 1px at 60% 70%,#fff7,transparent),
+    radial-gradient(1px 1px at 80% 20%,#fff5,transparent),
+    radial-gradient(1px 1px at 30% 80%,#fff6,transparent);
+}
+.cosmic .micro-star{
+  width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle,#fff5d1,var(--gold));
+  box-shadow:0 0 18px var(--gold-light);
+  animation:microPulse 1.4s ease-in-out infinite;
+  position:relative;z-index:2;
+}
+.cosmic.revealed .micro-star{
+  width:130px;height:130px;
+  box-shadow:0 0 80px var(--gold-light), 0 0 140px var(--gold);
+  transition:all 1.2s ease;
+}
+@keyframes microPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 12px var(--gold-light)}
+  50%{transform:scale(1.3);box-shadow:0 0 28px var(--gold-light), 0 0 50px var(--gold)}
+}
+.cosmic .hint{
+  position:absolute;bottom:14px;left:0;right:0;text-align:center;
+  color:rgba(255,255,255,.7);font-size:16px;letter-spacing:1px;
+}
+.cosmic.revealed .hint{opacity:0}
+
+/* ===== L2 - maze 4 steps ===== */
+.maze-board{
+  position:relative;height:300px;border-radius:var(--r);
+  background:linear-gradient(135deg,#1a2840,#101c33);overflow:hidden;
+  padding:18px;
+}
+.maze-grid{
+  position:absolute;inset:18px;
+  background-image:
+    linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:30px 30px;
+}
+.maze-step{
+  position:absolute;width:64px;height:64px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .4s;color:rgba(255,255,255,.4);
+  text-align:center;font-size:13px;line-height:1.2;font-weight:700;padding:4px;
+}
+.maze-step.lit{
+  background:radial-gradient(circle,var(--gold-light),var(--gold-deep));
+  border-color:var(--gold);color:var(--night-deep);
+  box-shadow:0 0 24px var(--gold);transform:scale(1.05);
+}
+.maze-step .num{font-size:18px;font-weight:900;line-height:1}
+.maze-step .nm{font-size:11px;margin-top:2px}
+.step-desc{
+  margin-top:14px;padding:14px 16px;background:#fff;border-radius:12px;
+  border-left:4px solid var(--gold);min-height:60px;
+}
+.step-desc .t{font-weight:900;color:var(--night);margin-bottom:4px;font-size:17px}
+.step-desc .d{font-size:16px;color:#37445a}
+
+/* ===== L3 - toggle truth ===== */
+.toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.toggle-card{
+  padding:22px 16px;border-radius:var(--r);background:#fff;border:2px solid #e5e1d4;
+  cursor:pointer;text-align:center;transition:all .25s;position:relative;
+}
+.toggle-card .label{font-size:14px;color:var(--muted);letter-spacing:1.5px;margin-bottom:6px}
+.toggle-card .val{font-weight:900;color:var(--night);font-size:20px}
+.toggle-card.wrong{border-color:var(--danger);background:#ffe8e3}
+.toggle-card.wrong::after{content:'✗';position:absolute;top:8px;right:14px;color:var(--danger);font-size:24px;font-weight:900}
+.toggle-card.right{border-color:var(--success);background:#e8f5ec}
+.toggle-card.right::after{content:'✓';position:absolute;top:8px;right:14px;color:var(--success);font-size:24px;font-weight:900}
+
+.nature-scenes{
+  display:flex;gap:10px;margin-top:14px;justify-content:center;
+  flex-wrap:wrap;
+}
+.ns{
+  flex:1;min-width:120px;padding:14px 10px;border-radius:12px;
+  background:#fff;border:1px solid #e5e1d4;text-align:center;
+  opacity:0;transform:translateY(10px);transition:all .5s;
+}
+.ns.show{opacity:1;transform:translateY(0)}
+.ns .ic{font-size:36px;display:block;margin-bottom:6px}
+.ns .lbl{font-size:15px;color:var(--muted);font-weight:700}
+
+/* ===== L4 - puppet strings ===== */
+.puppet-scene{
+  position:relative;height:300px;border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(180deg,#1a2840,#0e1a30);
+}
+.cross-bar{
+  position:absolute;left:50%;top:14px;transform:translateX(-50%);
+  width:200px;height:6px;background:#5a4a35;border-radius:3px;
+}
+.puppet-fig{
+  position:absolute;left:50%;bottom:30px;transform:translateX(-50%);
+  font-size:60px;
+}
+.string-svg{position:absolute;inset:0;pointer-events:none;}
+.string-svg .str{
+  stroke:rgba(255,255,255,.4);stroke-width:1;cursor:pointer;
+  transition:stroke .3s;pointer-events:auto;
+}
+.string-svg .str:hover{stroke:var(--gold);stroke-width:1.5}
+.string-svg .str.cut{
+  stroke:rgba(255,80,80,.3);stroke-dasharray:3 3;pointer-events:none;
+}
+.puppet-counter{
+  position:absolute;bottom:6px;left:0;right:0;text-align:center;
+  color:rgba(255,255,255,.6);font-size:14px;
+}
+.puppet-msg{
+  position:absolute;inset:0;background:rgba(11,26,58,.92);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--gold);text-align:center;padding:20px;
+}
+.puppet-msg.show{display:flex;animation:fadeIn .6s}
+.puppet-msg strong{font-size:22px;display:block;margin-bottom:8px}
+.puppet-msg p{color:#e8eef7;font-size:17px;max-width:280px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ===== L5 - fill void ===== */
+.void-scene{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+  background:linear-gradient(180deg,#1a2840,#0e1a30);
+  border-radius:var(--r);padding:18px;min-height:280px;
+}
+.void-actions{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.void-btn{
+  padding:14px 8px;border-radius:14px;background:rgba(255,255,255,.08);
+  color:#fff;border:1px solid rgba(255,255,255,.2);cursor:pointer;
+  font-family:inherit;font-size:18px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:all .2s;
+}
+.void-btn:hover{background:rgba(255,255,255,.16)}
+.void-btn .ic{font-size:28px}
+.void-btn .lbl{font-size:14px;color:#cfd8e8}
+.void-meter{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  position:relative;
+}
+.void-meter .heart{
+  width:120px;height:130px;background:radial-gradient(circle at 50% 40%,#1c2c52 30%,#000 80%);
+  border-radius:50%;position:relative;
+  box-shadow:inset 0 0 40px #000;border:2px solid rgba(255,255,255,.15);
+}
+.void-meter .heart::after{
+  content:'內心空洞';position:absolute;left:0;right:0;top:42%;
+  text-align:center;color:rgba(255,255,255,.4);font-size:14px;
+  letter-spacing:1px;
+}
+.void-meter .stack{
+  position:absolute;bottom:0;left:0;right:0;
+  display:flex;flex-direction:column-reverse;align-items:center;
+  height:100%;justify-content:flex-end;pointer-events:none;
+}
+.void-meter .stack .item{
+  font-size:24px;animation:dropIn .4s ease-out;
+  margin:-2px 0;
+}
+@keyframes dropIn{from{transform:translateY(-30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.void-counter{
+  text-align:center;color:#cfd8e8;font-size:14px;margin-top:8px;
+}
+.jobs-quote{
+  background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.4);
+  padding:14px 16px;border-radius:12px;margin-top:14px;
+  font-family:'Noto Serif TC',serif;color:var(--night);font-size:17px;
+  display:none;line-height:1.7;
+}
+.jobs-quote.show{display:block;animation:fadeIn .6s}
+.jobs-quote .who{display:block;text-align:right;margin-top:6px;font-size:14px;color:var(--muted);font-family:'Noto Sans TC',sans-serif}
+
+/* ===== L6 - three doors ===== */
+.doors-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;
+}
+.door{
+  aspect-ratio:.6;background:linear-gradient(180deg,#8a4a26,#5e2f15);
+  border:3px solid #3e1f0e;border-radius:8px 8px 4px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;transition:transform .8s;
+  transform-origin:left center;color:var(--cream);
+  font-weight:700;font-size:15px;text-align:center;padding:8px;overflow:hidden;
+}
+.door::before{
+  content:'';position:absolute;right:8px;top:50%;width:8px;height:8px;
+  border-radius:50%;background:var(--gold);
+}
+.door.open{
+  transform:perspective(600px) rotateY(-78deg);
+}
+.brick-wall{
+  position:relative;background:repeating-linear-gradient(
+    0deg,#7a5238 0 18px,#5d3d28 18px 20px),
+    repeating-linear-gradient(90deg,transparent 0 28px,#3e2716 28px 30px);
+  background-blend-mode:multiply;
+  aspect-ratio:.6;border-radius:6px;
+  display:none;align-items:center;justify-content:center;
+  color:var(--cream);font-weight:900;text-align:center;padding:8px;
+  font-size:14px;
+}
+.door-cell{position:relative;aspect-ratio:.6}
+.door-cell.opened .door{display:none}
+.door-cell.opened .brick-wall{display:flex;animation:fadeIn .5s}
+.doors-result{
+  background:rgba(245,196,81,.1);border:1px dashed var(--gold);
+  padding:14px 18px;border-radius:12px;margin-top:8px;
+  font-style:italic;color:var(--night);font-size:17px;
+  display:none;text-align:center;
+}
+.doors-result.show{display:block;animation:fadeIn .6s}
+
+/* ===== L7 - scale balance ===== */
+.scale-scene{
+  position:relative;height:260px;border-radius:var(--r);
+  background:linear-gradient(180deg,#fffbf0,#f3eed8);overflow:hidden;
+  padding:14px;
+}
+.scale-svg{width:100%;height:100%;display:block}
+.scale-feathers{
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0;
+}
+.feather-btn{
+  padding:8px 14px;border-radius:18px;background:#fff;
+  border:2px solid var(--gold);color:var(--night);cursor:pointer;
+  font-family:inherit;font-weight:700;font-size:15px;
+  display:flex;align-items:center;gap:4px;
+}
+.feather-btn:disabled{opacity:.5}
+.scale-result{
+  background:#ffe8e3;border-left:4px solid var(--danger);
+  padding:14px 18px;border-radius:10px;margin-top:10px;
+  color:#7a2f28;font-size:17px;display:none;
+}
+.scale-result.show{display:block;animation:fadeIn .5s}
+
+/* ===== L8 - receipt reveal ===== */
+.receipt{
+  background:#fffbf0;border-radius:var(--r);padding:24px 22px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+  background-image:
+    linear-gradient(0deg,transparent 95%,rgba(0,0,0,.04) 95%);
+  background-size:100% 16px;
+  border:1px solid #d8d3c0;
+  font-family:'Noto Serif TC',serif;
+}
+.receipt::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:8px;
+  background:repeating-linear-gradient(90deg,transparent 0 6px,#fffbf0 6px 12px),
+    linear-gradient(180deg,#999,#666);
+}
+.receipt h4{font-size:14px;color:var(--muted);letter-spacing:2px;margin-bottom:10px;text-align:center}
+.receipt .field{
+  margin:14px 0;font-size:16px;
+}
+.receipt .field .lab{color:var(--muted);display:block;margin-bottom:4px;font-size:13px;letter-spacing:1px}
+.receipt .payee{
+  font-size:24px;font-weight:900;color:var(--night);
+  padding:10px 14px;border:2px solid #d8d3c0;border-radius:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  position:relative;cursor:pointer;transition:all .3s;
+}
+.receipt .payee.struck{
+  text-decoration:line-through;text-decoration-color:var(--danger);
+  text-decoration-thickness:3px;color:var(--muted);
+}
+.receipt .payee.correct{
+  border-color:var(--gold);background:#fff8e3;color:var(--gold-deep);
+  text-decoration:none;
+}
+.receipt .stamp{
+  position:absolute;right:18px;bottom:16px;
+  border:3px solid var(--success);color:var(--success);
+  font-weight:900;padding:6px 12px;border-radius:4px;
+  transform:rotate(-12deg);font-size:22px;letter-spacing:2px;
+  opacity:0;transition:opacity .5s;
+}
+.receipt.paid .stamp{opacity:1;animation:stampIn .5s ease-out}
+@keyframes stampIn{0%{transform:rotate(-12deg) scale(2.5);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+.receipt-hint{text-align:center;color:var(--muted);font-size:15px;margin-top:10px}
+
+/* ===== L9 - star descend (transition!) ===== */
+.descend-scene{
+  position:relative;height:340px;border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(180deg,#000 0%,#060f25 60%,#0b1a3a 100%);
+  cursor:pointer;
+}
+.descend-scene::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 15% 25%, #fff8, transparent),
+    radial-gradient(1px 1px at 35% 55%, #fff7, transparent),
+    radial-gradient(1.5px 1.5px at 60% 35%, #fff9, transparent),
+    radial-gradient(1px 1px at 80% 65%, #fff6, transparent),
+    radial-gradient(1px 1px at 25% 80%, #fff5, transparent);
+  animation:twinkle 3s ease-in-out infinite alternate;
+}
+.descend-prompt{
+  position:absolute;bottom:20px;left:0;right:0;text-align:center;
+  color:rgba(255,255,255,.7);font-size:16px;letter-spacing:1.5px;z-index:3;
+}
+.descend-prompt.hide{opacity:0}
+.mega-star{
+  position:absolute;left:50%;top:-100px;transform:translateX(-50%) scale(.3);
+  width:140px;height:140px;
+  background:radial-gradient(circle,#fff 0%,#fff5d1 30%,var(--gold) 60%,var(--gold-deep) 100%);
+  border-radius:50%;
+  box-shadow:0 0 60px var(--gold), 0 0 120px var(--gold-light), 0 0 200px rgba(245,196,81,.5);
+  opacity:0;transition:all 2.4s cubic-bezier(.4,0,.2,1);
+  z-index:2;
+}
+.mega-star::before, .mega-star::after{
+  content:'';position:absolute;left:50%;top:50%;
+  width:300px;height:8px;background:linear-gradient(90deg,transparent,var(--gold-light),transparent);
+  transform:translate(-50%,-50%);border-radius:50%;
+}
+.mega-star::after{transform:translate(-50%,-50%) rotate(90deg)}
+.descend-scene.descending .mega-star{
+  opacity:1;top:35%;transform:translate(-50%,-50%) scale(1);
+}
+.descend-flash{
+  position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#fff8 0%,transparent 70%);
+  opacity:0;pointer-events:none;
+}
+.descend-scene.descending .descend-flash{
+  animation:flash 2.4s ease-in-out;
+}
+@keyframes flash{
+  0%{opacity:0}40%{opacity:1}100%{opacity:0}
+}
+.descend-verse{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,calc(-50% + 100px));
+  color:var(--gold);font-family:'Noto Serif TC',serif;text-align:center;
+  font-size:18px;line-height:1.6;width:80%;opacity:0;transition:opacity 1s 1.6s;
+  text-shadow:0 0 20px rgba(0,0,0,.8);z-index:3;
+}
+.descend-scene.descending .descend-verse{opacity:1}
+
+/* ===== L10 - swap labels (cross) ===== */
+.swap-scene{
+  position:relative;height:300px;border-radius:var(--r);
+  background:linear-gradient(180deg,#fffbf0,#f3eed8);
+  overflow:hidden;padding:14px;
+}
+.swap-figure{
+  position:absolute;left:24px;top:50%;transform:translateY(-50%);
+  width:70px;height:130px;
+}
+.swap-figure .body{
+  position:absolute;inset:0;
+}
+.swap-figure .head{
+  width:34px;height:34px;border-radius:50%;background:#7a8aa3;
+  margin:0 auto 4px;
+}
+.swap-figure .torso{
+  width:60px;height:80px;background:#a9b5c8;border-radius:30px 30px 6px 6px;
+  margin:0 auto;
+}
+.swap-cross{
+  position:absolute;right:32px;top:50%;transform:translateY(-50%);
+  width:80px;height:140px;
+}
+.swap-cross::before, .swap-cross::after{
+  content:'';position:absolute;background:#5a3e26;border-radius:4px;
+  box-shadow:0 0 18px rgba(245,196,81,.4);
+}
+.swap-cross::before{left:50%;top:0;width:14px;height:140px;transform:translateX(-50%)}
+.swap-cross::after{left:0;top:36px;width:80px;height:14px}
+.swap-label{
+  position:absolute;padding:8px 14px;border-radius:20px;
+  font-weight:900;font-size:18px;cursor:grab;
+  z-index:5;touch-action:none;box-shadow:var(--shadow);
+}
+.swap-label.guilty{
+  background:var(--danger);color:#fff;left:14px;top:6px;
+}
+.swap-label.innocent{
+  background:#fff;color:var(--success);border:2px solid var(--success);
+  right:18px;top:6px;
+}
+.swap-label.dragging{cursor:grabbing;z-index:10}
+.swap-scene.swapped .swap-figure .torso{background:linear-gradient(180deg,#fff,#fff5d1);box-shadow:0 0 30px var(--gold-light)}
+.swap-scene.swapped .swap-figure .head{background:#f5c451}
+.swap-result{
+  background:#fff8e3;border:2px solid var(--gold);border-radius:12px;
+  padding:14px 18px;margin-top:12px;display:none;
+  text-align:center;font-weight:700;color:var(--night);font-size:18px;
+}
+.swap-result.show{display:block;animation:fadeIn .5s}
+.swap-hint{text-align:center;color:var(--muted);font-size:15px;margin-top:8px}
+
+/* ===== L11 - name pick ===== */
+.name-sky{
+  position:relative;height:300px;border-radius:var(--r);
+  background:radial-gradient(ellipse at center,#1c2c52,#060f25);
+  overflow:hidden;
+}
+.name-bubble{
+  position:absolute;padding:8px 14px;border-radius:24px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:#cfd8e8;cursor:pointer;font-weight:700;font-size:16px;
+  transition:all .4s;animation:floatBubble 6s ease-in-out infinite;
+}
+.name-bubble:nth-child(2){animation-delay:-1s}
+.name-bubble:nth-child(3){animation-delay:-2s}
+.name-bubble:nth-child(4){animation-delay:-3s}
+.name-bubble:nth-child(5){animation-delay:-4s}
+.name-bubble:nth-child(6){animation-delay:-5s}
+.name-bubble:nth-child(7){animation-delay:-2.5s}
+.name-bubble:nth-child(8){animation-delay:-3.5s}
+.name-bubble.dim{opacity:.2;background:transparent;border-color:transparent;color:#5a6580}
+.name-bubble.glow{
+  background:radial-gradient(circle,#fff5d1,var(--gold));color:var(--night-deep);
+  border-color:var(--gold);box-shadow:var(--glow-gold);
+  font-size:22px;padding:12px 22px;font-weight:900;
+  z-index:5;animation:none;
+}
+@keyframes floatBubble{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+}
+.name-verse{
+  margin-top:14px;padding:14px 18px;background:rgba(245,196,81,.1);
+  border-left:4px solid var(--gold);border-radius:10px;
+  font-family:'Noto Serif TC',serif;font-size:17px;color:var(--night);
+  display:none;line-height:1.7;
+}
+.name-verse.show{display:block;animation:fadeIn .6s}
+.name-verse .ref{display:block;text-align:right;font-size:14px;color:var(--muted);margin-top:6px;font-family:'Noto Sans TC',sans-serif}
+.name-hint{text-align:center;color:var(--muted);font-size:15px;margin-top:8px}
+
+/* ===== L12 - GPS activate ===== */
+.gps-scene{
+  position:relative;border-radius:var(--r);
+  background:linear-gradient(180deg,#0e1a30,#1a2840);
+  padding:20px 18px;overflow:hidden;
+}
+.gps-screen{
+  background:#0a1426;border-radius:12px;padding:14px;height:160px;
+  position:relative;overflow:hidden;border:1px solid rgba(245,196,81,.2);
+}
+.gps-bridge{
+  position:absolute;left:14px;right:14px;top:50%;height:14px;
+  transform:translateY(-50%);
+  display:flex;align-items:center;
+}
+.gps-bridge .seg{flex:1;height:6px;background:rgba(245,196,81,.3);border-radius:3px}
+.gps-bridge .gap{
+  width:60px;height:6px;background:transparent;border:1px dashed rgba(255,80,80,.5);
+  position:relative;transition:all .8s;
+}
+.gps-bridge .gap.fixed{background:var(--gold);border:none;box-shadow:0 0 20px var(--gold)}
+.gps-route-label{
+  position:absolute;top:10px;left:0;right:0;text-align:center;
+  color:rgba(245,196,81,.7);font-size:14px;letter-spacing:2px;
+}
+.gps-route-label.active{color:var(--gold)}
+.gps-status{
+  position:absolute;bottom:10px;left:0;right:0;text-align:center;
+  color:#7c8aa3;font-size:14px;
+}
+.gps-buttons{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;
+}
+.gps-btn{
+  padding:18px 14px;border-radius:14px;
+  background:rgba(245,196,81,.12);border:2px solid var(--gold);
+  color:var(--gold);font-family:inherit;font-weight:900;font-size:18px;
+  cursor:pointer;position:relative;overflow:hidden;
+  user-select:none;
+}
+.gps-btn:disabled{opacity:.4;cursor:not-allowed}
+.gps-btn.done{background:var(--gold);color:var(--night-deep)}
+.gps-btn .fill{
+  position:absolute;left:0;bottom:0;width:0;height:100%;
+  background:rgba(245,196,81,.3);transition:width .1s linear;
+}
+.gps-btn .lbl{position:relative;z-index:1}
+.gps-btn .sub{font-size:13px;font-weight:400;display:block;margin-top:2px;color:#cfd8e8}
+.gps-btn.done .sub{color:var(--night-deep)}
+.gps-result{
+  background:rgba(245,196,81,.12);border:1px solid var(--gold);
+  padding:14px 18px;border-radius:12px;margin-top:14px;
+  color:var(--gold);font-size:17px;text-align:center;font-weight:700;
+  display:none;
+}
+.gps-result.show{display:block;animation:fadeIn .5s}
+
+/* ===== L13 - chain break ===== */
+.chains-scene{
+  position:relative;border-radius:var(--r);
+  background:linear-gradient(180deg,#1a2840,#0e1a30);
+  padding:18px 14px;
+}
+.chain-row{
+  display:flex;align-items:center;gap:10px;margin:12px 0;
+  background:rgba(255,255,255,.05);padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.chain-icon{
+  width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(135deg,#5a6680,#3a4258);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:#cfd8e8;flex-shrink:0;
+  transition:all .4s;position:relative;
+}
+.chain-row.broken .chain-icon{
+  background:linear-gradient(135deg,var(--gold-light),var(--gold-deep));
+  color:var(--night-deep);box-shadow:var(--glow-gold);
+}
+.chain-row.broken .chain-icon::after{
+  content:'✓';position:absolute;font-size:24px;color:var(--night-deep);font-weight:900;
+}
+.chain-info{flex:1}
+.chain-info .nm{color:#fff;font-weight:900;font-size:18px}
+.chain-info .ds{color:#a3aec3;font-size:14px;margin-top:2px}
+.chain-info .hp{
+  display:flex;gap:3px;margin-top:6px;
+}
+.chain-info .hp span{
+  width:18px;height:6px;background:#3a4258;border-radius:3px;
+  transition:all .3s;
+}
+.chain-info .hp span.gone{background:var(--danger);opacity:.3}
+.chain-btn{
+  padding:8px 14px;border-radius:18px;background:var(--violet);color:#fff;
+  border:none;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;
+  flex-shrink:0;
+}
+.chain-btn:disabled{opacity:.5;background:#3a4258}
+.chain-row.broken .chain-btn{background:var(--success)}
+.chains-result{
+  background:rgba(107,75,255,.1);border:1px solid var(--violet);
+  padding:14px 18px;border-radius:12px;margin-top:14px;
+  color:var(--violet-soft);font-size:17px;text-align:center;font-weight:700;
+  display:none;
+}
+.chains-result.show{display:block;animation:fadeIn .5s}
+
+/* ===== L14 - walk path ===== */
+.walk-scene{
+  position:relative;height:300px;border-radius:var(--r);
+  background:linear-gradient(180deg,#1c3470 0%,#284a91 50%,#5d8ad6 100%);
+  overflow:hidden;
+}
+.walk-scene::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 20% 20%, #fff7, transparent),
+    radial-gradient(1px 1px at 70% 30%, #fff5, transparent),
+    radial-gradient(1.5px 1.5px at 40% 15%, #fff8, transparent);
+}
+.walk-sun{
+  position:absolute;left:50%;bottom:-100px;transform:translateX(-50%);
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,#fff5d1,var(--gold) 50%,var(--gold-deep) 100%);
+  box-shadow:0 0 80px var(--gold-light);
+  transition:bottom 2s ease-out;
+}
+.walk-scene.arrived .walk-sun{bottom:-40px}
+.walk-mega-star{
+  position:absolute;left:50%;top:30px;transform:translateX(-50%) scale(0);
+  width:60px;height:60px;border-radius:50%;
+  background:radial-gradient(circle,#fff,#fff5d1 40%,var(--gold));
+  box-shadow:0 0 40px var(--gold-light), 0 0 80px var(--gold);
+  transition:transform 1s ease-out;
+}
+.walk-scene.arrived .walk-mega-star{transform:translateX(-50%) scale(1)}
+.walk-path{
+  position:absolute;left:0;right:0;bottom:50px;height:60px;
+  background:linear-gradient(180deg,transparent,rgba(245,196,81,.3));
+}
+.walk-trail{
+  position:absolute;left:0;right:0;bottom:60px;height:3px;
+  background:linear-gradient(90deg,
+    rgba(245,196,81,.7) 0%,
+    var(--gold) 100%);
+  box-shadow:0 0 12px var(--gold);
+}
+.walker{
+  position:absolute;bottom:50px;left:6%;
+  font-size:36px;transition:left .15s linear;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));
+}
+.walk-progress{
+  position:absolute;top:14px;left:0;right:0;text-align:center;
+  color:rgba(255,255,255,.8);font-size:14px;letter-spacing:1px;
+}
+.walk-btn{
+  margin-top:14px;padding:18px;
+  background:var(--gold);color:var(--night-deep);border:none;border-radius:14px;
+  font-family:inherit;font-size:18px;font-weight:900;
+  cursor:pointer;width:100%;letter-spacing:2px;
+  user-select:none;box-shadow:var(--shadow);
+}
+.walk-btn:active{transform:scale(.98)}
+.walk-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ===== ENDING ===== */
+.ending{
+  background:radial-gradient(ellipse at top,#284a91 0%,#0b1a3a 60%,#060f25 100%);
+  color:var(--cream);align-items:center;text-align:center;
+  padding:32px 24px 28px;gap:14px;overflow-y:auto;
+}
+.ending-stars{
+  width:min(70vw,260px);position:relative;margin:8px 0;
+}
+.ending-mega{
+  width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#fff5d1 40%,var(--gold));
+  box-shadow:0 0 50px var(--gold-light), 0 0 100px var(--gold);
+  margin:0 auto 14px;
+  animation:endMegaGlow 3s ease-in-out infinite;
+}
+@keyframes endMegaGlow{
+  0%,100%{box-shadow:0 0 40px var(--gold-light),0 0 80px var(--gold)}
+  50%{box-shadow:0 0 60px var(--gold-light),0 0 120px var(--gold),0 0 160px rgba(245,196,81,.4)}
+}
+.ending h2{
+  font-size:32px;color:var(--gold);font-weight:900;letter-spacing:3px;
+  text-shadow:0 0 24px rgba(245,196,81,.4);
+}
+.welcome-box{
+  background:rgba(255,255,255,.06);border:1px solid rgba(245,196,81,.3);
+  border-radius:var(--r);padding:18px 22px;max-width:400px;
+}
+.welcome-box p{font-size:17px;line-height:1.7}
+.welcome-box strong{color:var(--gold)}
+
+/* prayer in ending */
+.end-prayer{
+  background:rgba(255,255,255,.04);border:1px solid rgba(245,196,81,.2);
+  border-radius:var(--r);padding:18px;max-width:420px;width:100%;text-align:left;
+}
+.end-prayer h3{
+  font-size:18px;color:var(--gold);text-align:center;margin-bottom:10px;
+}
+.prayer-line{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.1);gap:10px;
+  opacity:.4;transition:opacity .4s;
+}
+.prayer-line.active, .prayer-line.agreed{opacity:1}
+.prayer-line:last-child{border-bottom:none}
+.prayer-line .text{font-size:16px;color:#e8eef7;flex:1;line-height:1.5;font-family:'Noto Serif TC',serif}
+.agree-btn{
+  background:var(--violet);color:#fff;border:none;
+  padding:7px 14px;border-radius:18px;
+  font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;min-width:78px;
+  transition:all .2s;flex-shrink:0;
+}
+.agree-btn:disabled{opacity:.3;cursor:not-allowed}
+.agree-btn.done{background:var(--success)}
+
+.end-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:6px}
+
+/* ===== Toasts / fly piece ===== */
+.toast{
+  position:fixed;left:50%;top:18%;transform:translate(-50%,0);
+  background:rgba(0,0,0,.85);color:#fff;padding:12px 22px;border-radius:24px;
+  z-index:2000;font-size:16px;animation:toastIn .3s;
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+.fly-star{
+  position:fixed;width:36px;height:36px;border-radius:50%;
+  background:radial-gradient(circle,#fff,#fff5d1 40%,var(--gold));
+  box-shadow:0 0 30px var(--gold-light), 0 0 60px var(--gold);
+  pointer-events:none;z-index:1000;
+  transition:transform 1.1s cubic-bezier(.5,0,.3,1),opacity 1.1s ease;
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.15s!important;
+  }
+}
+
+/* ===== Responsive ===== */
+@media (max-width:380px){
+  body{font-size:18px}
+  .hub-title h1{font-size:26px}
+  .level-body h2{font-size:24px}
+  .level-body p, .level-body .lead{font-size:17px}
+  .btn{font-size:18px;min-height:48px}
+}
+@media (min-width:769px){
+  body{font-size:20px}
+  #app{border-radius:20px;margin-top:20px;height:calc(100dvh - 40px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .level-body h2{font-size:32px}
+  .level-body p, .level-body .lead{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+'use strict';
+
+// ====== CONFIG (同工可調整) ======
+const CONTACT_URL = '';        // LINE / mailto / 表單；留空則隱藏按鈕
+const ENABLE_SKIP = false;     // 預設依序解鎖；網址加 ?skip=1 可暫時啟用跳關（同工預覽）
+const AUDIO_DEFAULT = false;   // 預設音效開/關
+
+// 讀取網址參數：?skip=1 啟用跳關模式（同工預覽用）
+const skipMode = ENABLE_SKIP || new URLSearchParams(location.search).get('skip') === '1';
+
+// ====== STATE ======
+const STORAGE_KEY = 'wsjx_progress_v1';
+const state = {
+  completed: new Set(),
+  muted: !AUDIO_DEFAULT,
+};
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({completed:[...state.completed],muted:state.muted})); }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    if(Array.isArray(data.completed)) state.completed = new Set(data.completed);
+    if(typeof data.muted === 'boolean') state.muted = data.muted;
+  }catch(e){}
+}
+function resetState(){
+  state.completed.clear();
+  saveState();
+  document.getElementById('app').classList.remove('brightened');
+  renderHub();
+}
+
+// ====== AUDIO (Web Audio synth) ======
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+}
+function beep(freq=660, dur=.08, type='sine', vol=.05){
+  if(state.muted) return;
+  ensureAudio(); if(!audioCtx) return;
+  try{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function chime(){ beep(880,.1,'sine',.06); setTimeout(()=>beep(1320,.18,'sine',.05),90); }
+function descendSound(){
+  if(state.muted) return;
+  ensureAudio(); if(!audioCtx) return;
+  try{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(220, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 1.8);
+    g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    g.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + .8);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.2);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + 2.3);
+  }catch(e){}
+}
+
+// ====== LEVEL DATA ======
+const LEVELS = [
+  {id:1, title:'夜幕啟程', subtitle:'萬世巨星：尋找人生的終極解答',
+   body:'你是否也曾抬頭望著夜空，覺得人生像在迷宮中打轉？這趟旅程，我們要一步步點亮夜空中的星，找出那條唯一通往平安與喜樂的道路。',
+   interaction:'star-tap'},
+  {id:2, title:'人生迷宮的四個步驟', subtitle:'解開謎題的地圖',
+   body:'走出迷宮其實有跡可循 —— 共四個步驟。先依序點亮這四個節點，看看接下來的旅程地圖。',
+   interaction:'maze-steps'},
+  {id:3, title:'困境的源頭：罪的天性', subtitle:'不只是犯法，而是「天性」',
+   body:'迷思：罪 = 觸犯法律。但真正讓人失去幸福的「罪」，其實是嬰兒時期的嫉妒、成人時期的算計 —— 那種「自私」的天性。',
+   interaction:'toggle-truth'},
+  {id:4, title:'陷入循環的無力感', subtitle:'生命的控制權被奪走',
+   body:'想做的事做不到，想愛的人愛不到。看似只要剪斷一條繩子就自由了，但越掙脫，控制反而越多。',
+   interaction:'puppet-strings'},
+  {id:5, title:'登峰造極仍感空虛', subtitle:'錢、勢、名都填不滿',
+   body:'即使到達名利的頂峰，內心的空洞仍在。試試看 —— 把錢、權、名一個個堆上去，看能不能填滿。',
+   interaction:'fill-void'},
+  {id:6, title:'尋找出口的錯誤嘗試', subtitle:'三道門，三道牆',
+   body:'人類意識到問題，於是嘗試各種方法消除「罪咎」。做善事、積功德、算命 —— 推開這三扇門看看。',
+   interaction:'three-doors'},
+  {id:7, title:'善行無法抵銷過犯', subtitle:'天平永遠不平',
+   body:'行善是本分，不是抵罪的籌碼。試著把「善行」一片片放上天平，看會發生什麼事。',
+   interaction:'scale-balance'},
+  {id:8, title:'你找對「債主」了嗎？', subtitle:'真正的債主是上帝',
+   body:'罪的真正債主不是撒旦、不是命運，而是上帝。劃掉錯誤的收款人，找出真正該還債的對象。',
+   interaction:'receipt-reveal'},
+  {id:9, title:'萬世巨星降臨', subtitle:'解決困境的唯一答案 —— 愛',
+   body:'解開困境的唯一答案是「愛」。耶穌基督親自成為肉身、來到我們中間。祂不分種族與國家，是人類歷史上唯一的「萬世巨星」。',
+   interaction:'star-descend'},
+  {id:10, title:'十字架上的終極代換', subtitle:'無罪 代替 有罪',
+   body:'耶穌被釘在十字架上，為我們受死，承擔了一切的刑罰，成全了救贖。把「有罪」拖到十字架上 —— 看看會發生什麼。',
+   interaction:'swap-labels'},
+  {id:11, title:'天下人間，沒有別的名', subtitle:'唯一的得救之路',
+   body:'這位萬世巨星指出，這是人生唯一的得救之路。在浮動的眾多名字中，找出那唯一發光的名。',
+   interaction:'name-pick'},
+  {id:12, title:'啟動導航', subtitle:'誠心悔改 + 相信耶穌',
+   body:'只要這麼做 —— 罪就得赦免，斷裂的橋就被接通。長按「悔改」與「相信」兩個按鈕，啟動回家的導航。',
+   interaction:'gps-activate'},
+  {id:13, title:'奪回人生主導權', subtitle:'脫離控制與恐懼',
+   body:'不再受惡者控制與命運擺佈，不再恐懼未知的將來。敲碎這三條鎖鏈：控制、恐懼、隔閡。',
+   interaction:'chain-break'},
+  {id:14, title:'走上平安喜樂之路', subtitle:'跟隨萬世巨星',
+   body:'這一路你已經點亮 13 顆星。最後一步 —— 跟著光，走向那真正的平安與喜樂。長按「向前走」抵達終點。',
+   interaction:'walk-path'},
+];
+
+// ====== STAR MAP layout (SVG viewBox 100x140) ======
+// Each star has cx, cy, size (radius), label
+const STAR_MAP = {
+  1:  {cx:18, cy:128, r:3.6},
+  2:  {cx:38, cy:120, r:3.6},
+  3:  {cx:58, cy:118, r:3.6},
+  4:  {cx:78, cy:108, r:3.6},
+  5:  {cx:62, cy:96,  r:3.6},
+  6:  {cx:42, cy:92,  r:3.6},
+  7:  {cx:22, cy:82,  r:3.6},
+  8:  {cx:38, cy:70,  r:3.6},
+  9:  {cx:58, cy:60,  r:5.4, big:true},
+  10: {cx:80, cy:54,  r:3.6},
+  11: {cx:62, cy:42,  r:3.6},
+  12: {cx:42, cy:36,  r:3.6},
+  13: {cx:24, cy:28,  r:3.6},
+  14: {cx:64, cy:14,  r:6.4, final:true},
+};
+
+// ====== ROUTER ======
+const app = document.getElementById('app');
+let currentLevelId = null;
+
+function render(html){ app.innerHTML = html; }
+
+// ====== HUB ======
+function renderHub(){
+  const doneCount = state.completed.size;
+  const allDone = doneCount >= 14;
+  if(state.completed.has(9)) app.classList.add('brightened');
+
+  const stars = [];
+  const lines = [];
+  // build connecting path lines between consecutive stars
+  for(let i=1;i<=13;i++){
+    const a = STAR_MAP[i], b = STAR_MAP[i+1];
+    const lit = state.completed.has(i) && state.completed.has(i+1);
+    lines.push(`<path class="path-line ${lit?'lit':''}" d="M${a.cx} ${a.cy} Q${(a.cx+b.cx)/2 + (i%2?6:-6)} ${(a.cy+b.cy)/2} ${b.cx} ${b.cy}" />`);
+  }
+
+  for(let i=1;i<=14;i++){
+    const s = STAR_MAP[i];
+    const done = state.completed.has(i);
+    const prevDone = i===1 ? true : state.completed.has(i-1);
+    const available = !done && (prevDone || skipMode);
+    const cls = ['star-node'];
+    if(done) cls.push('cleared');
+    else if(available) cls.push('available');
+    else cls.push('locked');
+    if(s.big) cls.push('big');
+    if(s.final) cls.push('final');
+    stars.push(`
+      <g class="${cls.join(' ')}" data-level="${i}" tabindex="0" role="button" aria-label="第 ${i} 關">
+        ${starShapeSvg(s.cx, s.cy, s.r)}
+        <text class="label" x="${s.cx}" y="${s.cy + 1.2}">${i}</text>
+      </g>
+    `);
+  }
+
+  render(`
+    <div class="stage hub active" id="stage-hub">
+      <div class="starfield"></div>
+      <div class="hub-title">
+        <h1>萬世巨星</h1>
+        <p>尋找人生的終極解答</p>
+      </div>
+      <div class="starmap-wrap">
+        <div class="starmap">
+          <svg viewBox="0 0 100 140" aria-label="關卡星圖">
+            <defs>
+              <radialGradient id="goldStar" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#fff" />
+                <stop offset="40%" stop-color="#fff5d1" />
+                <stop offset="100%" stop-color="#F5C451" />
+              </radialGradient>
+            </defs>
+            ${lines.join('')}
+            ${stars.join('')}
+          </svg>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-track"><div class="progress-fill" style="width:${(doneCount/14)*100}%"></div></div>
+        <div class="progress-text">已點亮 <span class="num">${doneCount}</span> / 14 顆星</div>
+      </div>
+      <div class="hub-footer">
+        <button class="icon-btn" id="btn-mute" title="音效" aria-label="切換音效">${state.muted?'🔇':'🔊'}</button>
+        <button class="icon-btn" id="btn-reset" title="重玩" aria-label="重新開始">↺</button>
+        ${allDone?'<button class="btn btn-gold" id="btn-ending">查看結局</button>':''}
+      </div>
+    </div>
+  `);
+
+  document.querySelectorAll('.star-node').forEach(el=>{
+    const open = ()=>{
+      const lid = Number(el.dataset.level);
+      if(el.classList.contains('locked')){
+        flashToast('請先點亮前一顆星');
+        return;
+      }
+      openLevel(lid);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', e=>{
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); open(); }
+    });
+  });
+  document.getElementById('btn-mute').onclick = ()=>{
+    state.muted = !state.muted; saveState();
+    if(!state.muted){ ensureAudio(); chime(); }
+    document.getElementById('btn-mute').textContent = state.muted?'🔇':'🔊';
+  };
+  document.getElementById('btn-reset').onclick = ()=>{
+    if(confirm('確定要重新開始嗎？所有進度將清除。')) resetState();
+  };
+  if(allDone){
+    document.getElementById('btn-ending').onclick = renderEnding;
+  }
+}
+
+function starShapeSvg(cx, cy, r){
+  // 5-point star polygon path
+  const pts = [];
+  for(let i=0;i<10;i++){
+    const angle = -Math.PI/2 + i * Math.PI/5;
+    const radius = (i%2===0) ? r : r*0.42;
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+  }
+  return `<polygon class="core" points="${pts.join(' ')}" />`;
+}
+
+function flashToast(msg){
+  const t = document.createElement('div');
+  t.className='toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1800);
+}
+
+// ====== LEVEL ======
+function openLevel(id){
+  currentLevelId = id;
+  const lv = LEVELS[id-1];
+  renderLevelShell(lv);
+  const host = document.getElementById('interaction');
+  const completeBtn = document.getElementById('btn-complete');
+  INTERACTIONS[lv.interaction](host, ()=>{
+    completeBtn.disabled = false;
+    completeBtn.focus();
+  });
+}
+
+function renderLevelShell(lv){
+  render(`
+    <div class="stage level active" id="stage-level">
+      <div class="level-inner">
+        <div class="level-head">
+          <button class="back-btn" id="btn-back" aria-label="返回星圖">← 返回星圖</button>
+          <span class="level-tag">第 ${lv.id} / 14 關</span>
+        </div>
+        <div class="level-body">
+          <h2>${lv.title}</h2>
+          <p class="lead">${lv.body}</p>
+          <div id="interaction"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-gold btn-block" id="btn-complete" disabled>${lv.id===14?'抵達終點':'點亮這顆星'}</button>
+        </div>
+      </div>
+    </div>
+  `);
+  document.getElementById('btn-back').onclick = ()=>renderHub();
+  document.getElementById('btn-complete').onclick = ()=>finishLevel(lv.id);
+}
+
+function finishLevel(id){
+  const newlyDone = !state.completed.has(id);
+  if(newlyDone){
+    state.completed.add(id);
+    saveState();
+    if(id===9){
+      // mid-game brightening transition
+      app.classList.add('brightened');
+      descendSound();
+    } else {
+      chime();
+    }
+  }
+  flyStarAndReturn(id);
+}
+
+function flyStarAndReturn(id){
+  const btn = document.getElementById('btn-complete');
+  const rect = btn.getBoundingClientRect();
+  const piece = document.createElement('div');
+  piece.className = 'fly-star';
+  piece.style.left = (rect.left + rect.width/2 - 18) + 'px';
+  piece.style.top = (rect.top - 30) + 'px';
+  document.body.appendChild(piece);
+  setTimeout(()=>{
+    renderHub();
+    const target = document.querySelector(`.star-node[data-level="${id}"]`);
+    if(target){
+      const tr = target.getBoundingClientRect();
+      const dx = tr.left + tr.width/2 - (rect.left+rect.width/2);
+      const dy = tr.top + tr.height/2 - rect.top + 10;
+      piece.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(.4, tr.width/36)})`;
+      setTimeout(()=>{ piece.style.opacity='0'; }, 850);
+    }
+    setTimeout(()=>piece.remove(), 1200);
+    if(id===14){
+      setTimeout(renderEnding, 1300);
+    }
+  }, 50);
+}
+
+// ====== INTERACTIONS ======
+const INTERACTIONS = {};
+
+// L1 - star tap
+INTERACTIONS['star-tap'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="cosmic" id="cosmic" role="button" tabindex="0" aria-label="點擊閃爍的微星">
+      <div class="micro-star"></div>
+      <div class="hint">點擊那顆閃爍的微星</div>
+    </div>
+    <div class="truth" id="t1" style="display:none">
+      <strong>夜空之下</strong>讓我們開始這趟尋找之旅。每點亮一顆星，就走近真相一步。
+    </div>
+  `;
+  const trigger = ()=>{
+    const c = document.getElementById('cosmic');
+    if(c.classList.contains('revealed')) return;
+    c.classList.add('revealed');
+    beep(880,.15,'sine',.06);
+    setTimeout(()=>chime(),200);
+    document.getElementById('t1').style.display='block';
+    done();
+  };
+  document.getElementById('cosmic').addEventListener('click', trigger);
+  document.getElementById('cosmic').addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); trigger(); }
+  });
+};
+
+// L2 - maze 4 steps
+INTERACTIONS['maze-steps'] = (host, done)=>{
+  const steps = [
+    {t:'診斷現況',d:'發現內心的真正困境'},
+    {t:'錯誤嘗試',d:'為何常見的方法都無效？'},
+    {t:'終極方案',d:'追溯唯一的萬世巨星'},
+    {t:'重獲新生',d:'啟動幸福的開關'},
+  ];
+  // positions inside maze area
+  const pos = [
+    {l:'8%', t:'14%'},
+    {l:'62%', t:'24%'},
+    {l:'14%', t:'62%'},
+    {l:'62%', t:'66%'},
+  ];
+  host.innerHTML = `
+    <div class="maze-board">
+      <div class="maze-grid"></div>
+      ${steps.map((s,i)=>`
+        <div class="maze-step" data-i="${i}" style="left:${pos[i].l};top:${pos[i].t}">
+          <span class="num">${i+1}</span>
+          <span class="nm">${s.t}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="step-desc" id="sd"><div class="t">依序點擊四個步驟</div><div class="d">先 1 → 2 → 3 → 4，看看完整的路線</div></div>
+  `;
+  let next = 0;
+  host.querySelectorAll('.maze-step').forEach(el=>{
+    el.onclick = ()=>{
+      const i = Number(el.dataset.i);
+      if(i!==next){ flashToast('請依序 1 → 4'); return; }
+      el.classList.add('lit');
+      beep(620+next*120,.14,'sine',.05);
+      const sd = document.getElementById('sd');
+      sd.innerHTML = `<div class="t">Step ${i+1}：${steps[i].t}</div><div class="d">${steps[i].d}</div>`;
+      next++;
+      if(next>=4) done();
+    };
+  });
+};
+
+// L3 - toggle truth (sin nature)
+INTERACTIONS['toggle-truth'] = (host, done)=>{
+  host.innerHTML = `
+    <h3>你覺得「罪」是什麼？</h3>
+    <div class="toggle-row">
+      <div class="toggle-card" data-c="myth">
+        <div class="label">A 選項</div>
+        <div class="val">犯法</div>
+      </div>
+      <div class="toggle-card" data-c="truth">
+        <div class="label">B 選項</div>
+        <div class="val">天性</div>
+      </div>
+    </div>
+    <div id="natureWrap" style="display:none">
+      <p style="color:var(--muted);font-size:16px;margin-top:14px">罪的「天性」就藏在這些日常裡：</p>
+      <div class="nature-scenes">
+        <div class="ns" data-i="0"><span class="ic">👶</span><span class="lbl">嬰兒時期的<br>嫉妒與爭奪</span></div>
+        <div class="ns" data-i="1"><span class="ic">💼</span><span class="lbl">成人時期<br>的算計</span></div>
+        <div class="ns" data-i="2"><span class="ic">💔</span><span class="lbl">「自私」<br>讓我們離真幸福</span></div>
+      </div>
+      <div class="truth" id="t3" style="margin-top:14px;display:none">
+        <strong>真相</strong>罪不只是觸犯法律，而是「自私」的天性 —— 在上帝眼中，這就是道德上的罪，讓我們逐漸遠離真正的幸福。
+      </div>
+    </div>
+  `;
+  let chosen = false;
+  host.querySelectorAll('.toggle-card').forEach(el=>{
+    el.onclick = ()=>{
+      if(chosen) return;
+      const c = el.dataset.c;
+      if(c==='myth'){
+        el.classList.add('wrong');
+        beep(220,.2,'sawtooth',.05);
+        flashToast('再想想…');
+      } else {
+        el.classList.add('right');
+        beep(880,.15);
+        chosen = true;
+        const wrap = document.getElementById('natureWrap');
+        wrap.style.display='block';
+        const scenes = host.querySelectorAll('.ns');
+        scenes.forEach((s, i)=>{
+          setTimeout(()=>{
+            s.classList.add('show');
+            beep(540+i*80,.1,'sine',.04);
+          }, 300 + i*450);
+        });
+        setTimeout(()=>{
+          document.getElementById('t3').style.display='block';
+          done();
+        }, 300 + scenes.length*450 + 300);
+      }
+    };
+  });
+};
+
+// L4 - puppet strings
+INTERACTIONS['puppet-strings'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="puppet-scene" id="pscene">
+      <div class="cross-bar"></div>
+      <svg class="string-svg" id="strSvg" viewBox="0 0 300 300" preserveAspectRatio="none"></svg>
+      <div class="puppet-fig">🪆</div>
+      <div class="puppet-counter" id="pcounter">點擊任一條繩子剪斷</div>
+      <div class="puppet-msg" id="pmsg">
+        <strong>光靠自己，無法掙脫</strong>
+        <p>越用力剪，控制就越多。<br>我們需要的不是更努力 —— 而是有人從外面釋放我們。</p>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:15px;margin-top:8px">每剪一條，會長出新的繩子</p>
+  `;
+  const svg = document.getElementById('strSvg');
+  const counter = document.getElementById('pcounter');
+  let strings = [
+    {x1:80, y1:30, x2:120, y2:230},
+    {x1:130, y1:30, x2:140, y2:230},
+    {x1:170, y1:30, x2:160, y2:230},
+    {x1:220, y1:30, x2:180, y2:230},
+  ];
+  let cuts = 0;
+  function render(){
+    svg.innerHTML = strings.map((s,i)=>
+      `<line class="str ${s.cut?'cut':''}" data-i="${i}" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" />`
+    ).join('');
+    svg.querySelectorAll('.str:not(.cut)').forEach(el=>{
+      el.addEventListener('click', cut);
+    });
+  }
+  function cut(e){
+    const i = Number(e.target.dataset.i);
+    if(strings[i].cut) return;
+    strings[i].cut = true;
+    cuts++;
+    beep(320,.15,'square',.05);
+    // grow 2 new strings
+    if(cuts<3){
+      const baseX1 = 60 + Math.random()*180;
+      const baseX2 = 100 + Math.random()*100;
+      strings.push({x1:baseX1, y1:30, x2:baseX2, y2:230});
+      strings.push({x1:baseX1+15, y1:30, x2:baseX2+15, y2:230});
+    }
+    render();
+    counter.textContent = `已嘗試 ${cuts} / 3 次`;
+    if(cuts>=3){
+      setTimeout(()=>{
+        document.getElementById('pmsg').classList.add('show');
+        beep(180,.6,'sawtooth',.06);
+        done();
+      }, 600);
+    }
+  }
+  render();
+};
+
+// L5 - fill void
+INTERACTIONS['fill-void'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="void-scene">
+      <div class="void-actions">
+        <button class="void-btn" data-v="money"><span class="ic">💰</span><span class="lbl">財富</span></button>
+        <button class="void-btn" data-v="power"><span class="ic">👑</span><span class="lbl">權勢</span></button>
+        <button class="void-btn" data-v="fame"><span class="ic">⭐</span><span class="lbl">名聲</span></button>
+      </div>
+      <div class="void-meter">
+        <div class="heart" id="vheart">
+          <div class="stack" id="vstack"></div>
+        </div>
+        <div class="void-counter" id="vcount">已堆疊 0 / 8</div>
+      </div>
+    </div>
+    <div class="jobs-quote" id="jobs">
+      「即便是 Apple 總裁賈伯斯，名利皆到達人生的極致，仍覺得人生空虛而無意義。」
+      <span class="who">— 賈伯斯，於人生的極致頂峰</span>
+    </div>
+  `;
+  let count = 0;
+  const icons = {money:'💰', power:'👑', fame:'⭐'};
+  host.querySelectorAll('.void-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(count>=8) return;
+      const v = btn.dataset.v;
+      const item = document.createElement('div');
+      item.className='item';
+      item.textContent = icons[v];
+      document.getElementById('vstack').appendChild(item);
+      count++;
+      beep(440 + count*30,.08,'triangle',.04);
+      document.getElementById('vcount').textContent = `已堆疊 ${count} / 8`;
+      if(count>=8){
+        setTimeout(()=>{
+          document.getElementById('jobs').classList.add('show');
+          beep(220,.4,'sawtooth',.05);
+          done();
+        }, 400);
+      }
+    };
+  });
+};
+
+// L6 - three doors
+INTERACTIONS['three-doors'] = (host, done)=>{
+  const doors = [
+    {label:'做善事', wall:'外在行為改變不了內在'},
+    {label:'積功德', wall:'交易籌碼不能抵罪'},
+    {label:'算命', wall:'預言改變不了根本'},
+  ];
+  host.innerHTML = `
+    <div class="doors-row">
+      ${doors.map((d,i)=>`
+        <div class="door-cell" data-i="${i}">
+          <div class="door"><span>${d.label}</span></div>
+          <div class="brick-wall">${d.wall}</div>
+        </div>
+      `).join('')}
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:15px">依序推開三扇門</p>
+    <div class="doors-result" id="dresult">
+      盲目探索，走了無數冤枉路 —— 還有「別的路」可走嗎？
+    </div>
+  `;
+  let opened = 0;
+  host.querySelectorAll('.door-cell').forEach(cell=>{
+    cell.onclick = ()=>{
+      if(cell.classList.contains('opened')) return;
+      const i = Number(cell.dataset.i);
+      if(i!==opened){ flashToast('請依序推開'); return; }
+      const door = cell.querySelector('.door');
+      door.classList.add('open');
+      beep(280+i*60,.25,'sawtooth',.05);
+      setTimeout(()=>{
+        cell.classList.add('opened');
+        beep(180,.2,'sine',.04);
+      }, 700);
+      opened++;
+      if(opened>=3){
+        setTimeout(()=>{
+          document.getElementById('dresult').classList.add('show');
+          done();
+        }, 900);
+      }
+    };
+  });
+};
+
+// L7 - scale balance
+INTERACTIONS['scale-balance'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="scale-scene">
+      <svg class="scale-svg" viewBox="0 0 300 220" id="ssvg">
+        <line x1="150" y1="30" x2="150" y2="190" stroke="#5a4a35" stroke-width="4"/>
+        <line x1="60" y1="60" x2="240" y2="60" stroke="#5a4a35" stroke-width="3" id="sBeam" style="transform-origin:150px 60px;transition:transform .8s"/>
+        <line x1="60" y1="60" x2="60" y2="120" stroke="#5a4a35" stroke-width="2" id="sLeftRope"/>
+        <line x1="240" y1="60" x2="240" y2="120" stroke="#5a4a35" stroke-width="2" id="sRightRope"/>
+        <rect x="20" y="120" width="80" height="40" rx="6" fill="#7a4a26" id="sLeftPan"/>
+        <rect x="200" y="120" width="80" height="40" rx="6" fill="#7a4a26" id="sRightPan"/>
+        <text x="60" y="146" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" id="sLeftTxt">罪</text>
+        <text x="240" y="146" text-anchor="middle" font-size="14" fill="#fff" id="sRightCount">0</text>
+        <rect x="40" y="180" width="220" height="20" fill="#5a4a35" rx="4"/>
+      </svg>
+    </div>
+    <div class="scale-feathers">
+      <button class="feather-btn" data-f="1">🪶 加一份善行</button>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:15px">不論加幾片，天平都不會平衡</p>
+    <div class="scale-result" id="sres">
+      行善是本分，不是交易籌碼。「積功德」無法從根本抵銷罪的代價。
+    </div>
+  `;
+  let feathers = 0;
+  const beam = document.getElementById('sBeam');
+  const txt = document.getElementById('sRightCount');
+  const fbtn = host.querySelector('.feather-btn');
+  beam.style.transform = 'rotate(-12deg)';
+  fbtn.onclick = ()=>{
+    feathers++;
+    txt.textContent = `🪶 × ${feathers}`;
+    beep(700+feathers*40,.08,'triangle',.04);
+    // visually shake but tilt remains
+    const ang = -12 + Math.min(feathers*0.3, 4);
+    beam.style.transform = `rotate(${ang}deg)`;
+    if(feathers>=8){
+      fbtn.disabled = true;
+      setTimeout(()=>{
+        document.getElementById('sres').classList.add('show');
+        beep(220,.3,'sawtooth',.05);
+        done();
+      }, 400);
+    }
+  };
+};
+
+// L8 - receipt reveal
+INTERACTIONS['receipt-reveal'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="receipt" id="receipt">
+      <h4>R E C E I P T</h4>
+      <div class="field">
+        <span class="lab">Pay To</span>
+        <div class="payee" id="payee" data-state="0">撒但 / 命運</div>
+      </div>
+      <div class="field">
+        <span class="lab">Item</span>
+        <div style="font-size:18px;color:var(--muted)">人類的罪債</div>
+      </div>
+      <div class="field">
+        <span class="lab">Amount</span>
+        <div style="font-size:22px;font-weight:900;color:var(--danger)">無 法 償 還</div>
+      </div>
+      <div class="stamp">PAID</div>
+    </div>
+    <p class="receipt-hint" id="rh">點擊收款人，劃掉錯誤對象</p>
+    <div class="truth" id="rt" style="display:none">
+      <strong>真正的債主是上帝</strong>用錯誤的方法還債，只是白忙一場。<br>必須使用上帝認定的方法，才能真正改變命運。
+    </div>
+  `;
+  const payee = document.getElementById('payee');
+  payee.onclick = ()=>{
+    const s = Number(payee.dataset.state);
+    if(s===0){
+      payee.classList.add('struck');
+      payee.dataset.state = '1';
+      beep(420,.2,'sawtooth',.05);
+      document.getElementById('rh').textContent = '再點一次，填入正確的對象';
+    } else if(s===1){
+      payee.classList.remove('struck');
+      payee.classList.add('correct');
+      payee.textContent = '上帝';
+      payee.dataset.state = '2';
+      beep(880,.15);
+      setTimeout(()=>{
+        document.getElementById('receipt').classList.add('paid');
+        beep(1320,.3,'sine',.05);
+        document.getElementById('rh').style.display='none';
+        document.getElementById('rt').style.display='block';
+        done();
+      }, 400);
+    }
+  };
+};
+
+// L9 - star descend (mid-game transition!)
+INTERACTIONS['star-descend'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="descend-scene" id="dscene" role="button" tabindex="0" aria-label="抬頭仰望夜空">
+      <div class="descend-flash"></div>
+      <div class="mega-star"></div>
+      <div class="descend-verse">「我就是道路、真理、生命；<br>若不藉著我，沒有人能到父那裡去。」</div>
+      <div class="descend-prompt" id="dprompt">▲ 抬頭仰望夜空</div>
+    </div>
+    <div class="truth" style="margin-top:14px">
+      <strong>萬世巨星</strong>耶穌基督親自成為肉身，來到我們中間。祂不分種族、國家、貧富 —— 是人類歷史上唯一的「萬世巨星」。
+    </div>
+  `;
+  const trigger = ()=>{
+    const sc = document.getElementById('dscene');
+    if(sc.classList.contains('descending')) return;
+    sc.classList.add('descending');
+    document.getElementById('dprompt').classList.add('hide');
+    descendSound();
+    setTimeout(done, 2500);
+  };
+  document.getElementById('dscene').addEventListener('click', trigger);
+  document.getElementById('dscene').addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); trigger(); }
+  });
+};
+
+// L10 - swap labels
+INTERACTIONS['swap-labels'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="swap-scene" id="sscene">
+      <div class="swap-figure" id="sfig">
+        <div class="head"></div>
+        <div class="torso"></div>
+      </div>
+      <div class="swap-cross" id="scross"></div>
+      <div class="swap-label guilty" id="lguilty" tabindex="0">有罪</div>
+      <div class="swap-label innocent" id="linnocent" tabindex="0">無罪</div>
+    </div>
+    <p class="swap-hint" id="shint">把「有罪」拖到十字架上</p>
+    <div class="swap-result" id="sresult">
+      ✝ 無罪 代替 有罪 ✝<br>
+      <span style="font-size:15px;color:var(--muted);font-weight:400">這筆「債」祂都自願替我們清了</span>
+    </div>
+  `;
+  const guilty = document.getElementById('lguilty');
+  const cross = document.getElementById('scross');
+  const fig = document.getElementById('sfig');
+  const innocent = document.getElementById('linnocent');
+  const sscene = document.getElementById('sscene');
+  let dragging = false, startX, startY, ox=0, oy=0;
+  const onDown = (e)=>{
+    dragging = true; guilty.classList.add('dragging');
+    const p = e.touches?e.touches[0]:e;
+    startX = p.clientX - ox; startY = p.clientY - oy;
+    e.preventDefault();
+  };
+  const onMove = (e)=>{
+    if(!dragging) return;
+    const p = e.touches?e.touches[0]:e;
+    ox = p.clientX - startX; oy = p.clientY - startY;
+    guilty.style.transform = `translate(${ox}px, ${oy}px)`;
+  };
+  const onUp = ()=>{
+    if(!dragging) return;
+    dragging = false; guilty.classList.remove('dragging');
+    const gr = guilty.getBoundingClientRect();
+    const cr = cross.getBoundingClientRect();
+    const overlap = !(gr.right<cr.left||gr.left>cr.right||gr.bottom<cr.top||gr.top>cr.bottom);
+    if(overlap){
+      guilty.style.transition = 'all .5s';
+      const drx = cr.left + cr.width/2 - (gr.left+gr.width/2) + ox;
+      const dry = cr.top + cr.height/2 - (gr.top+gr.height/2) + oy;
+      guilty.style.transform = `translate(${drx}px, ${dry}px) scale(.6)`;
+      guilty.style.opacity = '.4';
+      beep(520,.3,'sine',.06);
+      // innocent flies to figure
+      const ir = innocent.getBoundingClientRect();
+      const fr = fig.getBoundingClientRect();
+      innocent.style.transition = 'all .8s';
+      const idx = fr.left + fr.width/2 - (ir.left + ir.width/2);
+      const idy = fr.top + fr.height/2 - (ir.top + ir.height/2) - 20;
+      setTimeout(()=>{
+        innocent.style.transform = `translate(${idx}px, ${idy}px)`;
+        sscene.classList.add('swapped');
+        beep(1100,.25,'sine',.06);
+        setTimeout(()=>{
+          chime();
+          document.getElementById('sresult').classList.add('show');
+          document.getElementById('shint').style.display='none';
+          done();
+        }, 700);
+      }, 350);
+    } else {
+      guilty.style.transition = 'transform .3s';
+      guilty.style.transform = 'translate(0,0)';
+      ox=0; oy=0;
+      setTimeout(()=>guilty.style.transition='',300);
+    }
+  };
+  guilty.addEventListener('mousedown',onDown);
+  guilty.addEventListener('touchstart',onDown,{passive:false});
+  window.addEventListener('mousemove',onMove);
+  window.addEventListener('touchmove',onMove,{passive:false});
+  window.addEventListener('mouseup',onUp);
+  window.addEventListener('touchend',onUp);
+};
+
+// L11 - name pick
+INTERACTIONS['name-pick'] = (host, done)=>{
+  const names = [
+    {n:'金錢',  pos:{l:'10%',t:'15%'}},
+    {n:'權位',  pos:{l:'70%',t:'10%'}},
+    {n:'命理',  pos:{l:'12%',t:'45%'}},
+    {n:'功德',  pos:{l:'78%',t:'40%'}},
+    {n:'運勢',  pos:{l:'8%', t:'75%'}},
+    {n:'符咒',  pos:{l:'72%',t:'72%'}},
+    {n:'群眾',  pos:{l:'42%',t:'12%'}},
+    {n:'耶穌',  pos:{l:'42%',t:'48%'}, isJesus:true},
+  ];
+  host.innerHTML = `
+    <div class="name-sky">
+      ${names.map((nm,i)=>`
+        <div class="name-bubble ${nm.isJesus?'jesus':''}" data-i="${i}" tabindex="0"
+          style="left:${nm.pos.l};top:${nm.pos.t}">${nm.n}</div>
+      `).join('')}
+    </div>
+    <p class="name-hint" id="nhint">點點看 —— 哪一個是真正的得救之路？</p>
+    <div class="name-verse" id="nverse">
+      「我就是道路、真理、生命；若不藉著我，沒有人能到父那裡去。」
+      <span class="ref">— 耶穌（約翰福音 14:6）</span>
+    </div>
+  `;
+  let jesusClicks = 0;
+  let dimmedAll = false;
+  host.querySelectorAll('.name-bubble').forEach(b=>{
+    const i = Number(b.dataset.i);
+    const isJ = names[i].isJesus;
+    b.onclick = ()=>{
+      if(!isJ){
+        b.classList.add('dim');
+        beep(220,.15,'sawtooth',.04);
+      } else {
+        jesusClicks++;
+        beep(800 + jesusClicks*120,.15,'sine',.06);
+        if(jesusClicks>=3){
+          // make Jesus glow, dim all others
+          host.querySelectorAll('.name-bubble').forEach((el,j)=>{
+            if(!names[j].isJesus) el.classList.add('dim');
+            else el.classList.add('glow');
+          });
+          chime();
+          document.getElementById('nverse').classList.add('show');
+          document.getElementById('nhint').style.display='none';
+          dimmedAll = true;
+          done();
+        } else {
+          b.style.background = `radial-gradient(circle, rgba(245,196,81,${0.2+jesusClicks*0.15}), rgba(255,255,255,0.08))`;
+          b.style.color = '#fff';
+        }
+      }
+    };
+  });
+};
+
+// L12 - GPS activate (long press 2 buttons)
+INTERACTIONS['gps-activate'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="gps-scene">
+      <div class="gps-screen">
+        <div class="gps-route-label" id="grl">— 路線中斷 —</div>
+        <div class="gps-bridge">
+          <div class="seg"></div>
+          <div class="gap" id="ggap"></div>
+          <div class="seg"></div>
+        </div>
+        <div class="gps-status" id="gst">需要先誠心悔改 + 相信</div>
+      </div>
+      <div class="gps-buttons">
+        <button class="gps-btn" id="gB1"><div class="fill" id="f1"></div><span class="lbl">悔改<span class="sub">長按 2 秒</span></span></button>
+        <button class="gps-btn" id="gB2" disabled><div class="fill" id="f2"></div><span class="lbl">相信<span class="sub">長按 2 秒</span></span></button>
+      </div>
+    </div>
+    <div class="gps-result" id="gres">✦ 導航至幸福：路線啟動 ✦</div>
+  `;
+  let stages = {b1:false, b2:false};
+  function setupHold(btnId, fillId, onDone){
+    const btn = document.getElementById(btnId);
+    const fill = document.getElementById(fillId);
+    let timer = null, start = 0, raf = null, completed = false;
+    function press(e){
+      if(completed || btn.disabled) return;
+      e.preventDefault();
+      start = Date.now();
+      beep(540,.05);
+      function tick(){
+        const pct = Math.min(100, ((Date.now()-start)/2000)*100);
+        fill.style.width = pct+'%';
+        if(pct>=100){
+          completed = true;
+          btn.classList.add('done');
+          chime();
+          onDone();
+        } else {
+          raf = requestAnimationFrame(tick);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function release(){
+      if(completed) return;
+      cancelAnimationFrame(raf);
+      fill.style.width = '0%';
+    }
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('touchstart', press, {passive:false});
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+    btn.addEventListener('touchend', release);
+  }
+  setupHold('gB1','f1', ()=>{
+    stages.b1 = true;
+    document.getElementById('gB2').disabled = false;
+    document.getElementById('gst').textContent = '✓ 已悔改 — 接著請長按「相信」';
+  });
+  setupHold('gB2','f2', ()=>{
+    stages.b2 = true;
+    document.getElementById('ggap').classList.add('fixed');
+    document.getElementById('grl').textContent = '— 路線已連通 —';
+    document.getElementById('grl').classList.add('active');
+    document.getElementById('gst').textContent = '✓ 罪得赦免 — 連線成功';
+    setTimeout(()=>{
+      document.getElementById('gres').classList.add('show');
+      done();
+    }, 600);
+  });
+};
+
+// L13 - chain break
+INTERACTIONS['chain-break'] = (host, done)=>{
+  const chains = [
+    {n:'控制', d:'不再受惡者擺佈', taps:3},
+    {n:'恐懼', d:'不再害怕未知的將來', taps:3},
+    {n:'隔閡', d:'與上帝的關係此刻完全恢復', taps:3},
+  ];
+  host.innerHTML = `
+    <div class="chains-scene">
+      ${chains.map((c,i)=>`
+        <div class="chain-row" data-i="${i}">
+          <div class="chain-icon">⛓</div>
+          <div class="chain-info">
+            <div class="nm">${c.n}</div>
+            <div class="ds">${c.d}</div>
+            <div class="hp">${'<span></span>'.repeat(c.taps)}</div>
+          </div>
+          <button class="chain-btn">敲擊</button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="chains-result" id="cres">主導權回到你手上 — 你與上帝的美好關係，在此刻完全恢復。</div>
+  `;
+  let broken = 0;
+  host.querySelectorAll('.chain-row').forEach((row, idx)=>{
+    let hp = chains[idx].taps;
+    const btn = row.querySelector('.chain-btn');
+    const hpBoxes = row.querySelectorAll('.hp span');
+    btn.onclick = ()=>{
+      if(hp<=0) return;
+      hp--;
+      hpBoxes[hp].classList.add('gone');
+      beep(440 + (chains[idx].taps - hp)*60, .1, 'square', .05);
+      if(hp<=0){
+        row.classList.add('broken');
+        btn.disabled = true;
+        btn.textContent = '✓ 解除';
+        chime();
+        broken++;
+        if(broken>=3){
+          setTimeout(()=>{
+            document.getElementById('cres').classList.add('show');
+            done();
+          }, 500);
+        }
+      }
+    };
+  });
+};
+
+// L14 - walk path
+INTERACTIONS['walk-path'] = (host, done)=>{
+  host.innerHTML = `
+    <div class="walk-scene" id="wscene">
+      <div class="walk-progress" id="wp">沿著星軌前進，跟隨萬世巨星</div>
+      <div class="walk-mega-star"></div>
+      <div class="walk-sun"></div>
+      <div class="walk-trail"></div>
+      <div class="walk-path"></div>
+      <div class="walker" id="walker">🚶</div>
+    </div>
+    <button class="walk-btn" id="wbtn">按住向前走</button>
+    <div class="truth" id="wresult" style="display:none;margin-top:12px">
+      <strong>抵達了 — 平安喜樂之路</strong>
+      這不是耶穌帶來的盼望，更是今生永生的雙重祝福。終點，即是真正的幸福。
+    </div>
+  `;
+  const walker = document.getElementById('walker');
+  const wp = document.getElementById('wp');
+  const wscene = document.getElementById('wscene');
+  const btn = document.getElementById('wbtn');
+  let pos = 6, raf=null, holding=false;
+  function step(){
+    if(!holding) return;
+    pos = Math.min(86, pos + 0.6);
+    walker.style.left = pos + '%';
+    wp.textContent = `前進中… ${Math.round((pos-6)/80*100)}%`;
+    if(pos>=86){
+      holding = false;
+      btn.disabled = true;
+      wscene.classList.add('arrived');
+      wp.textContent = '✦ 抵達終點 ✦';
+      chime();
+      setTimeout(()=>{
+        document.getElementById('wresult').style.display='block';
+        done();
+      }, 800);
+      return;
+    }
+    raf = requestAnimationFrame(step);
+  }
+  function press(e){
+    if(btn.disabled) return;
+    e.preventDefault();
+    holding = true;
+    btn.textContent = '前進中…';
+    raf = requestAnimationFrame(step);
+  }
+  function release(){
+    if(!holding && !btn.disabled) return;
+    holding = false;
+    if(!btn.disabled) btn.textContent = '按住向前走';
+    cancelAnimationFrame(raf);
+  }
+  btn.addEventListener('mousedown', press);
+  btn.addEventListener('touchstart', press, {passive:false});
+  btn.addEventListener('mouseup', release);
+  btn.addEventListener('mouseleave', release);
+  btn.addEventListener('touchend', release);
+};
+
+// ====== ENDING ======
+function renderEnding(){
+  render(`
+    <div class="stage ending active" id="stage-end">
+      <div class="starfield"></div>
+      <div class="ending-mega"></div>
+      <h2>歡迎回家</h2>
+      <div class="welcome-box">
+        <p>跟隨這位<strong>萬世巨星</strong>，<br>踏上那條唯一通往<strong>真正生命</strong>的道路。<br>終點 — 即是<strong>真正的幸福</strong>。</p>
+      </div>
+      <div class="end-prayer" id="eprayer">
+        <h3>✦ 決志禱告 ✦</h3>
+        ${[
+          '親愛的耶穌，我承認我是罪人。',
+          '我相信祢為我的罪死在十字架上，又從死裡復活。',
+          '我願意邀請祢成為我生命的主。',
+          '求祢潔淨我、引導我，走上平安喜樂之路。',
+          '奉耶穌的名禱告，阿們。',
+        ].map((l,i)=>`
+          <div class="prayer-line ${i===0?'active':''}" data-i="${i}">
+            <div class="text">${l}</div>
+            <button class="agree-btn" data-i="${i}" ${i===0?'':'disabled'}>我願意</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="end-actions" id="eactions" style="display:none">
+        <button class="btn btn-gold btn-block" id="eSave">📷 儲存見證卡</button>
+        ${CONTACT_URL?`<a class="btn btn-violet btn-block" href="${CONTACT_URL}" target="_blank" rel="noopener">💌 聯絡同工</a>`:''}
+        <button class="btn btn-outline btn-block" style="color:var(--gold);border-color:var(--gold)" id="eHub">返回星圖</button>
+        <button class="btn btn-outline btn-block" style="color:#cfd8e8;border-color:#cfd8e8" id="eRestart">再玩一次</button>
+      </div>
+    </div>
+  `);
+  chime();
+  // Prayer flow
+  let idx = 0;
+  const lines = document.querySelectorAll('.prayer-line');
+  document.querySelectorAll('.agree-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = Number(btn.dataset.i);
+      if(i!==idx) return;
+      btn.classList.add('done');
+      btn.textContent = '✓ 是的';
+      btn.disabled = true;
+      lines[i].classList.add('agreed');
+      beep(700+i*80,.12,'sine',.06);
+      idx++;
+      if(idx<lines.length){
+        const nxt = lines[idx];
+        nxt.classList.add('active');
+        const nb = nxt.querySelector('.agree-btn');
+        if(nb) nb.disabled = false;
+      } else {
+        chime();
+        setTimeout(()=>{
+          document.getElementById('eactions').style.display='flex';
+          document.getElementById('eactions').scrollIntoView({behavior:'smooth', block:'center'});
+        }, 400);
+      }
+    };
+  });
+  document.getElementById('eSave').onclick = saveWitnessCard;
+  document.getElementById('eHub').onclick = renderHub;
+  document.getElementById('eRestart').onclick = ()=>{
+    if(confirm('確定要重新開始嗎？所有進度將清除。')) resetState();
+  };
+}
+
+// ====== Witness card ======
+function saveWitnessCard(){
+  const W = 1080, H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  // background gradient
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#284a91');
+  g.addColorStop(0.5, '#0b1a3a');
+  g.addColorStop(1, '#060f25');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  // stars
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for(let i=0;i<140;i++){
+    const x = Math.random()*W, y = Math.random()*H;
+    const r = Math.random()*2.2 + .4;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+  // mega star
+  const cx = W/2, cy = H*0.28;
+  const grd = ctx.createRadialGradient(cx, cy, 10, cx, cy, 280);
+  grd.addColorStop(0, '#ffffff');
+  grd.addColorStop(.25, '#fff5d1');
+  grd.addColorStop(.55, '#F5C451');
+  grd.addColorStop(1, 'rgba(245,196,81,0)');
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.arc(cx, cy, 280, 0, Math.PI*2); ctx.fill();
+  // 5-point star centerpiece
+  drawStar(ctx, cx, cy, 90, '#ffffff');
+  // title
+  ctx.fillStyle = '#F5C451';
+  ctx.font = '900 92px "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('歡迎回家', cx, H*0.55);
+  // body
+  ctx.font = '500 42px "Noto Sans TC", sans-serif';
+  ctx.fillStyle = '#F2EEDD';
+  const body = [
+    '跟隨萬世巨星，',
+    '走上那條唯一通往',
+    '真正生命的道路。',
+  ];
+  body.forEach((line, i)=>{
+    ctx.fillText(line, cx, H*0.62 + i*60);
+  });
+  // verse
+  ctx.font = '500 36px "Noto Serif TC", serif';
+  ctx.fillStyle = '#cfd8e8';
+  ctx.fillText('「我就是道路、真理、生命。」', cx, H*0.78);
+  ctx.font = '400 28px "Noto Sans TC", sans-serif';
+  ctx.fillText('— 約翰福音 14:6', cx, H*0.81);
+  // date
+  const d = new Date();
+  const dateStr = `${d.getFullYear()} / ${String(d.getMonth()+1).padStart(2,'0')} / ${String(d.getDate()).padStart(2,'0')}`;
+  ctx.font = '400 30px "Noto Sans TC", sans-serif';
+  ctx.fillStyle = '#7c8aa3';
+  ctx.fillText(dateStr, cx, H*0.92);
+  ctx.fillText('— 萬世巨星 · 我已走上回家的路 —', cx, H*0.95);
+
+  canvas.toBlob(blob=>{
+    if(!blob){
+      flashToast('儲存失敗，請改長按下方圖片另存');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `萬世巨星_見證卡_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.png`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 1200);
+    flashToast('見證卡已下載');
+  }, 'image/png');
+}
+function drawStar(ctx, cx, cy, r, color){
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 30;
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const angle = -Math.PI/2 + i*Math.PI/5;
+    const radius = (i%2===0)?r:r*0.42;
+    const x = cx + radius*Math.cos(angle);
+    const y = cy + radius*Math.sin(angle);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+// ====== INIT ======
+loadState();
+renderHub();
+</script>
+</body>
+</html>

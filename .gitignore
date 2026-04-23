@@ -1,0 +1,18 @@
+# Empty extraction stubs
+extracted/
+
+# Source slides (not for public repo)
+*.pptx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+
+# Local override / secrets
+*.local.html
+*.local.js
+secrets.*
